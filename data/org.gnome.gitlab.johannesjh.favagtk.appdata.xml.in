@@ -12,7 +12,7 @@
       <li>Streamlined user interface — fava and beancount help you manage your finances with ease and clarity.</li>
       <li>Simple installation via flatpak — no need to manually configure dependencies.</li>
       <li>Seamless integration with your desktop environment — launch Fava and Beancount just like any other application in your GNOME desktop environment.</li>
-      <li>Provides the <a href="https://github.com/beancount/fava">fava</a>, <a href="https://github.com/beancount/beancount">beancount</a> and <a href="https://github.com/beancount/smart_importer">smart_importer</a> software packages.</li>
+      <li>Provides the fava, beancount and smart_importer software packages.</li>
 	  </ul>
 	</description>
 
@@ -45,14 +45,25 @@
   <developer_name>johannesjh</developer_name>
   <releases>
     <!--
-    <release version="2.0.3-dev" date="">
-        <p>Updates...</p>
+    <release version="2.0.4" date="">
+        <p>Todo describe the release...</p>
         <ul>
-          <li>Updates...</li>
+          <li>Todo describe the release contents...</li>
           <li>....</li>
         </ul>
     </release>
     -->
+    <release version="2.0.3" date="2026-07-19">
+      <description>
+        <p>Updates to GNOME 50</p>
+        <ul>
+          <li>Updates to GNOME 50.</li>
+          <li>Updates fava, beancount, and many other packages.</li>
+          <li>Adds support for the *.bean file extension.</li>
+          <li>Fixes appinfo metadata.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.2" date="2026-07-19">
       <description>
         <p>Updates to GNOME 50</p>
