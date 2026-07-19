@@ -88,7 +88,7 @@ Use [pre-commit](https://pre-commit.com/) to prettify and lint the code before c
 ```bash
 # to install pre-commit on your system,
 # follow instructions from https://pre-commit.com/, for example:
-pip install pre-commit  # install pre-commit using pip
+pipx install pre-commit  # install pre-commit using pipx
 
 # to install the pre-commit git hooks in the cloned favagtk repo
 pre-commit install  # activates pre-commit in the current git repo
@@ -106,6 +106,7 @@ favagtk is packaged using flatpak.
 
 - You can build a package locally GNOME Builder by simply clicking the build button.
 - Gitlab's ci integration also creates package builds.
+
 
 ## Releases
 

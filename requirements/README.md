@@ -17,7 +17,7 @@ favagtk's flatpak build includes several modules to build and install all the de
 To update required dependency versions:
 
 1. Update the version of `org.gnome.Platform` in `requirements/Makefile`, in the flatpak build manifest `org.gnome.gitlab.johannesjh.favagtk.json` and in `.gitlab-ci.yml`
-2. While you are at it, upgrade pip-tools, e.g., by executing `pipx upgrade pip-tools`
+2. While you are at it, upgrade pip-tools and pre-commit, e.g., by executing `pipx upgrade pip-tools` and `pipx upgrade pre-commit`
 3. Update the list of python packages that come pre-installed as part of `org.gnome.Platform` by running `make -C requirements python3-gnome-platform.in`.
 4. Update the list of additional python packages that are needed by favagtk by manually editing `python3-main.in`.
 5. Resolve python dependencies by running `make -C requirements pip-compile`.
@@ -32,9 +32,3 @@ To update the blueprint compiler:
 
 ...then build and test favagtk.
 
-
-## Autoupdating Dependency Versions
-
-The CI configuration in `.gitlab-ci.yml` includes a script to be run periodically.
-The script runs pip-compile (by invoking `requirements/Makefile`)
-and submits a merge request with updated dependencies.

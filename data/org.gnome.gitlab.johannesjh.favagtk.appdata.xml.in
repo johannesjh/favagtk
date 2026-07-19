@@ -45,16 +45,24 @@
   <developer_name>johannesjh</developer_name>
   <releases>
     <!--
-    <release version="2.0.2-dev" date="">
-      <description>
-        <p>Maintenance</p>
+    <release version="2.0.3-dev" date="">
+        <p>Updates...</p>
         <ul>
-          <li>Improves app metadata.</li>
-          <li>Makes the app build smaller by removing redundant blueprint binaries.</li>
+          <li>Updates...</li>
+          <li>....</li>
+        </ul>
+    </release>
+    -->
+    <release version="2.0.2" date="2026-07-19">
+      <description>
+        <p>Updates to GNOME 50</p>
+        <ul>
+          <li>Updates to GNOME 50.</li>
+          <li>Updates fava, beancount, and many other packages.</li>
+          <li>Adds support for the *.bean file extension.</li>
         </ul>
       </description>
     </release>
-    -->
     <release version="2.0.1" date="2025-12-13">
       <description>
         <p>Updates to GNOME 49, and Darkmode is working now!</p>
