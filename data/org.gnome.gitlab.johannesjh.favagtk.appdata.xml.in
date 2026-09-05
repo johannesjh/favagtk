@@ -46,18 +46,30 @@
   <releases>
     <!--
     <release version="2.0.5" date="">
+      <description>
         <p>Todo describe the release...</p>
         <ul>
           <li>Todo describe the release contents...</li>
           <li>....</li>
         </ul>
+      </description>
     </release>
     -->
+    <release version="2.0.5" date="2026-09-05">
+      <description>
+        <p>Fixes broken appdata.xml</p>
+        <ul>
+          <li>Fixes broken appdata.xml, i.e., an error in favagtk's description for the app store.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.4" date="2026-09-05">
+      <description>
         <p>Fixes a problem where favagtk hangs on file load</p>
         <ul>
           <li>Fixes a problem where favagtk hangs on file load, i.e., where it stopped working when trying to display a beancount file.</li>
         </ul>
+      </description>
     </release>
     <release version="2.0.3" date="2026-07-19">
       <description>

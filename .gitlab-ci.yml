@@ -22,6 +22,17 @@ variables:
       -Dprofile=devel
     PACKAGE_REGISTRY_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/favagtk/${CI_COMMIT_TAG}"
 
+lint:
+  extends: [".vars-devel"]
+  image:
+    name: "ghcr.io/flathub/flatpak-builder-lint:latest"
+    entrypoint: [""]
+  stage: build
+  rules:
+    - if: $TARGET == "flatpak"
+  script:
+    - flatpak-builder-lint manifest "${MANIFEST_PATH}" --exceptions
+
 flatpak@x86_64:
   # builds a flatpak bundle for x86_64
   rules:

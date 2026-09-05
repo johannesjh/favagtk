@@ -18,6 +18,12 @@
 
 # This makefile is for building and running favagtk
 
+.PHONY: lint
+lint:
+	flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest org.gnome.gitlab.johannesjh.favagtk.json --exceptions
+	# documentation, see https://github.com/flathub-infra/flatpak-builder-lint
+	# exceptions, see https://github.com/flathub-infra/flatpak-builder-lint/blob/master/flatpak_builder_lint/staticfiles/exceptions.json
+
 .PHONY: build
 build:
 	flatpak-builder --verbose --force-clean --repo=_repo _build org.gnome.gitlab.johannesjh.favagtk.json
