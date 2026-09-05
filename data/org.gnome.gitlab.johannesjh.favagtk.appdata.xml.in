@@ -56,7 +56,7 @@
     <release version="2.0.4" date="2026-09-05">
         <p>Fixes a problem where favagtk hangs on file load</p>
         <ul>
-          <li>Fixes a problem where favagtk stopped working when trying to open beancount files.</li>
+          <li>Fixes a problem where favagtk hangs on file load, i.e., where it stopped working when trying to display a beancount file.</li>
         </ul>
     </release>
     <release version="2.0.3" date="2026-07-19">
