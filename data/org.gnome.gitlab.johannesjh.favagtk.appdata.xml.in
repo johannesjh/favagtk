@@ -55,6 +55,14 @@
       </description>
     </release>
     -->
+    <release version="2.0.5" date="2026-09-05">
+      <description>
+        <p>Fixes broken appdata.xml</p>
+        <ul>
+          <li>Fixes broken appdata.xml, i.e., an error in favagtk's description for the app store.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.4" date="2026-09-05">
       <description>
         <p>Fixes a problem where favagtk hangs on file load</p>
