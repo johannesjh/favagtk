@@ -21,7 +21,14 @@ gi.require_version("Gdk", "4.0")
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 
-from gi.repository import Adw, Gdk, Gio, Gtk
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk
+
+# workaround / fix for the following webkitgtk initialization error:
+# "Portal call failed: Invalid sandbox a11y own name"
+# see https://gitlab.gnome.org/johannesjh/favagtk/-/work_items/46
+# inspired by https://github.com/hugolabe/Wike/issues/239
+GLib.set_prgname("org.gnome.gitlab.johannesjh.favagtk")
+
 
 from .about import AboutDialog
 from .window import FavagtkWindow
