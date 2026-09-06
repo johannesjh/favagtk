@@ -2,17 +2,17 @@
 <component type="desktop-application">
 	<id>org.gnome.gitlab.johannesjh.favagtk.desktop</id>
   <name>Fava</name>
-  <summary>Do your finances</summary>
+  <summary>Manage your finances</summary>
 	<metadata_license>CC0-1.0</metadata_license>
 	<project_license>GPL-3.0-or-later</project_license>
 	<description>
-	  <p>This app lets you use the Fava and Beancount double-entry bookkeeping software packages
-	    with the convenience of a desktop application.</p>
+	  <p>Use the Fava and Beancount double-entry bookkeeping tools
+	    as a convenient desktop application.</p>
 	  <ul>
-      <li>Streamlined user interface — fava and beancount help you manage your finances with ease and clarity.</li>
-      <li>Simple installation via flatpak — no need to manually configure dependencies.</li>
-      <li>Seamless integration with your desktop environment — launch Fava and Beancount just like any other application in your GNOME desktop environment.</li>
-      <li>Provides the fava, beancount and smart_importer software packages.</li>
+      <li>Streamlined user interface — Fava and Beancount help you manage your finances with ease and clarity.</li>
+      <li>Simple installation via Flatpak — No manual dependency configuration.</li>
+      <li>Seamless desktop integration — Launch Fava like any standard application on your GNOME desktop.</li>
+      <li>All-in-one package — Includes Fava, Beancount and Smart Importer out of the box.</li>
 	  </ul>
 	</description>
 
