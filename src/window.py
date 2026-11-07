@@ -44,6 +44,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
 
     # ui elements:
     header_bar = Gtk.Template.Child()
+    nav_box = Gtk.Template.Child()
     recents_popover: RecentsPopover = Gtk.Template.Child()
     search_bar = Gtk.Template.Child()
     search_entry = Gtk.Template.Child()
@@ -74,9 +75,11 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         # Configure the webkit widget
         settings = WebKit.Settings()
         settings.set_property("enable-developer-extras", True)
+        settings.set_property("enable-back-forward-navigation-gestures", True)
         self.webview.set_settings(settings)
         self.webview.connect("load-changed", self.on_load_changed)
         self.webview.connect("load-failed", self.on_load_failed)
+        self.webview.get_back_forward_list().connect("changed", self.update_navigation)
 
         # Configure actions
         action = Gio.SimpleAction(name="show-shortcuts")
@@ -105,11 +108,13 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         app.set_accels_for_action("win.search", ["<primary>f"])
 
         action = Gio.SimpleAction(name="go-back")
+        action.set_enabled(False)
         action.connect("activate", self.go_back)
         self.add_action(action)
         app.set_accels_for_action("win.go-back", ["<alt>Left"])
 
         action = Gio.SimpleAction(name="go-forward")
+        action.set_enabled(False)
         action.connect("activate", self.go_forward)
         self.add_action(action)
         app.set_accels_for_action("win.go-forward", ["<alt>Right"])
@@ -219,6 +224,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         # Show the loading page until the web page is displayed
         self.loading_view.set_title(_("Opening “{}”…").format(file.name))
         self.stack.set_visible_child(self.loading_view)
+        self.set_navigation_visible(False)
 
         # Instructs the server to load the beancount file.
         # Note: The server will then emit a "start" signal.
@@ -232,7 +238,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
 
     def _is_loading_current_url(self):
         """Whether the loading page is shown and the webview shows the server's URL"""
-        url = self.server.url
+        url = getattr(self.server, "url", None)
         uri = self.webview.get_uri() or ""
         return (
             self.stack.get_visible_child() is self.loading_view
@@ -244,6 +250,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         """Displays the fava page once the webview has finished loading it"""
         if event == WebKit.LoadEvent.FINISHED and self._is_loading_current_url():
             self.stack.set_visible_child(self.fava_view)
+            self.set_navigation_visible(True)
             self.lookup_action("search").set_enabled(True)
             self.lookup_action("search_toggle").set_enabled(True)
 
@@ -259,6 +266,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         name = Path(getattr(self, "beancount_file", None) or "").name
         self.error_view.set_title(_("Could Not Open “{}”").format(name))
         self.stack.set_visible_child(self.error_view)
+        self.set_navigation_visible(False)
 
     def search_toggle(self, action: Gio.SimpleAction, state):
         """
@@ -321,6 +329,30 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         self.search_entry.set_text("")
         self.webview.grab_focus()
 
+    def set_navigation_visible(self, visible):
+        """Shows or hides the back and forward buttons"""
+        self.nav_box.set_visible(visible)
+        self.update_navigation()
+
+    def update_navigation(self, *args):
+        """
+        Enables the go-back and go-forward actions, depending on whether the
+        webview's history has a previous or next page of the current server.
+        Entries from previously opened files (other servers) do not count.
+        """
+        history = self.webview.get_back_forward_list()
+        url = getattr(self.server, "url", None)
+
+        def reachable(item):
+            return (
+                item is not None and url is not None and item.get_uri().startswith(url)
+            )
+
+        can_go_back = reachable(history.get_back_item())
+        can_go_forward = reachable(history.get_forward_item())
+        self.lookup_action("go-back").set_enabled(can_go_back)
+        self.lookup_action("go-forward").set_enabled(can_go_forward)
+
     def go_back(self, *args):
         self.webview.go_back()
 
@@ -348,6 +380,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         self.lookup_action("search").set_enabled(False)
         self.lookup_action("search_toggle").set_enabled(False)
         self.stack.set_visible_child(self.start_view)
+        self.set_navigation_visible(False)
 
         # stop the server
         self.server.stop()

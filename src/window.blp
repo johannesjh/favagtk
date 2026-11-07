@@ -37,16 +37,30 @@ template $FavagtkWindow : ApplicationWindow {
 	      styles ["toggle", "popup"]
       }
     }
-    ToggleButton {
-      action-name: "win.search_toggle";
-      Image {
-      	icon-name: "system-search";
+    Box nav_box {
+      visible: false;
+      styles ["linked"]
+      Button {
+        icon-name: "go-previous-symbolic";
+        action-name: "win.go-back";
+        tooltip-text: _("Go Back (Alt+Left)");
+      }
+      Button {
+        icon-name: "go-next-symbolic";
+        action-name: "win.go-forward";
+        tooltip-text: _("Go Forward (Alt+Right)");
       }
     }
     [end]
     MenuButton {
       icon-name: "open-menu-symbolic";
       menu-model: primary_menu;
+    }
+    [end]
+    ToggleButton {
+      icon-name: "system-search-symbolic";
+      action-name: "win.search_toggle";
+      tooltip-text: _("Search (Ctrl+F)");
     }
   }
 

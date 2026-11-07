@@ -51,7 +51,8 @@
         <ul>
           <li>Updates to GNOME 51</li>
           <li>Updates fava to 1.30.16</li>
-          <li>Adds loading and error screens.</li>
+          <li>Adds navigation buttons for navigating back and forwards.</li>
+          <li>Adds a loading screen and an error screen.</li>
         </ul>
       </description>
     </release>
