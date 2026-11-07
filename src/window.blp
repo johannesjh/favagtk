@@ -51,20 +51,36 @@ template $FavagtkWindow : ApplicationWindow {
   }
 
   Stack stack {
-    Box placeholder_view {
-      name: "placeholder_view";
-      orientation: vertical;
-      halign: center;
-      valign: center;
-      Image {
-        icon-name: "org.gnome.gitlab.johannesjh.favagtk";
-        pixel-size: 144;
-      }
-      Button {
+    Adw.StatusPage start_view {
+      name: "start_view";
+      icon-name: "org.gnome.gitlab.johannesjh.favagtk";
+      title: _("Fava");
+      child: Button {
+        halign: center;
         label: _("Open Beancount File...");
         action-name: "win.open";
-        styles ["suggested-action"]
-      }
+        styles ["suggested-action", "pill"]
+      };
+    }
+    Adw.StatusPage loading_view {
+      name: "loading_view";
+      title: _("Opening File…");
+      child: Adw.Spinner {
+        halign: center;
+        width-request: 32;
+        height-request: 32;
+      };
+    }
+    Adw.StatusPage error_view {
+      name: "error_view";
+      icon-name: "dialog-error-symbolic";
+      title: _("Could Not Open File");
+      child: Button {
+        halign: center;
+        label: _("Open Another File...");
+        action-name: "win.open";
+        styles ["suggested-action", "pill"]
+      };
     }
     Box fava_view {
       name: "fava_view";
@@ -88,7 +104,7 @@ menu primary_menu {
   section {
     item {
       label: _("_Keyboard Shortcuts");
-      action: "win.show-help-overlay";
+      action: "win.show-shortcuts";
     }
 
     item {

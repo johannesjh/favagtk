@@ -17,8 +17,9 @@
 
 import logging
 import os
+from collections.abc import Callable
+from gettext import gettext as _
 from pathlib import Path
-from typing import Callable, Optional
 
 import gi
 
@@ -31,7 +32,7 @@ from . import PROFILE
 from .file_open_dialog import FileOpenDialog
 from .recents import RecentsPopover
 from .server import Server
-from .shortcuts import FavagtkShortcutsWindow
+from .shortcuts import create_shortcuts_dialog
 
 logger = logging.getLogger(__name__)
 logger.setLevel(os.environ.get("LOGLEVEL", "DEBUG"))
@@ -44,11 +45,12 @@ class FavagtkWindow(Gtk.ApplicationWindow):
     # ui elements:
     header_bar = Gtk.Template.Child()
     recents_popover: RecentsPopover = Gtk.Template.Child()
-    shortcuts_window: FavagtkShortcutsWindow = FavagtkShortcutsWindow()
     search_bar = Gtk.Template.Child()
     search_entry = Gtk.Template.Child()
     stack = Gtk.Template.Child()
-    placeholder_view = Gtk.Template.Child()
+    start_view = Gtk.Template.Child()
+    loading_view = Gtk.Template.Child()
+    error_view = Gtk.Template.Child()
     fava_view = Gtk.Template.Child()
 
     # webkit workaround from https://stackoverflow.com/a/60128243
@@ -59,22 +61,29 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         # Initialize the application window
         super().__init__(**kwargs)
         app = self.get_application()
-        self.set_help_overlay(self.shortcuts_window)
 
         # set "devel" style class depending on build type
         if PROFILE == "devel":
-            self.get_style_context().add_class("devel")
+            self.add_css_class("devel")
 
         # Initialize the fava server
         self.server = Server()
         self.server.connect("start", self.load_url)
+        self.server.connect("error", self.show_error)
 
         # Configure the webkit widget
         settings = WebKit.Settings()
         settings.set_property("enable-developer-extras", True)
         self.webview.set_settings(settings)
+        self.webview.connect("load-changed", self.on_load_changed)
+        self.webview.connect("load-failed", self.on_load_failed)
 
         # Configure actions
+        action = Gio.SimpleAction(name="show-shortcuts")
+        action.connect("activate", self.show_shortcuts)
+        self.add_action(action)
+        app.set_accels_for_action("win.show-shortcuts", ["<primary>question"])
+
         action = Gio.SimpleAction(name="open")
         action.connect("activate", self.show_file_open_dialog)
         self.add_action(action)
@@ -145,22 +154,30 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         if last_opened_file := self.settings.get_string("last-opened"):
             self.open_file(last_opened_file)
 
+    def show_shortcuts(self, *args):
+        """Handler for the show-shortcuts action."""
+        create_shortcuts_dialog().present(self)
+
     def show_file_open_dialog(self, *args):
         """
         Handler for the open action.
         Shows the file open dialog and opens the requested beancount file.
         """
         self.recents_popover.popdown()  # hides the popover
-        dialog = FileOpenDialog(transient_for=self)
+        dialog = FileOpenDialog()
 
-        def on_response(dialog, response: Gtk.ResponseType, *args):
-            if response == Gtk.ResponseType.ACCEPT:
-                file = dialog.get_file()
-                logger.info(f"User chose file {file.get_path()}.")
-                self.open_file(file)
+        def on_finish(dialog, result):
+            try:
+                file = dialog.open_finish(result)
+            except GLib.Error as e:
+                # the user dismissed the dialog, or the dialog failed
+                if not e.matches(Gtk.DialogError.quark(), Gtk.DialogError.DISMISSED):
+                    logger.warning(f"File open dialog failed: {e.message}")
+                return
+            logger.info(f"User chose file {file.get_path()}.")
+            self.open_file(file)
 
-        dialog.connect("response", on_response, dialog)
-        dialog.show()
+        dialog.open(self, None, on_finish)
 
     def open_file_from_gvariant(self, _action, gvariant):
         self.recents_popover.popdown()  # hides the popover
@@ -199,6 +216,10 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         # Adds to the list of recently used files
         Gtk.RecentManager().add_item(file.as_uri())
 
+        # Show the loading page until the web page is displayed
+        self.loading_view.set_title(_("Opening “{}”…").format(file.name))
+        self.stack.set_visible_child(self.loading_view)
+
         # Instructs the server to load the beancount file.
         # Note: The server will then emit a "start" signal.
         # The application window, when handling this signal, will
@@ -206,11 +227,38 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         self.server.start(str(file))
 
     def load_url(self, _server, url):
-        """Loads the URL in the webview and displays the web page"""
-        self.webview.load_uri(self.server.url)
-        self.stack.set_visible_child(self.fava_view)
-        self.lookup_action("search").set_enabled(True)
-        self.lookup_action("search_toggle").set_enabled(True)
+        """Loads the URL in the webview. The page is shown once it has loaded."""
+        self.webview.load_uri(url)
+
+    def _is_loading_current_url(self):
+        """Whether the loading page is shown and the webview shows the server's URL"""
+        url = self.server.url
+        uri = self.webview.get_uri() or ""
+        return (
+            self.stack.get_visible_child() is self.loading_view
+            and url is not None
+            and uri.startswith(url)
+        )
+
+    def on_load_changed(self, _webview, event):
+        """Displays the fava page once the webview has finished loading it"""
+        if event == WebKit.LoadEvent.FINISHED and self._is_loading_current_url():
+            self.stack.set_visible_child(self.fava_view)
+            self.lookup_action("search").set_enabled(True)
+            self.lookup_action("search_toggle").set_enabled(True)
+
+    def on_load_failed(self, _webview, _event, failing_uri, error):
+        """Displays the error page if the webview failed to load the fava page"""
+        if self._is_loading_current_url():
+            logger.warning(f"Loading {failing_uri} failed: {error.message}")
+            self.show_error()
+        return False
+
+    def show_error(self, *args):
+        """Displays the error page"""
+        name = Path(getattr(self, "beancount_file", None) or "").name
+        self.error_view.set_title(_("Could Not Open “{}”").format(name))
+        self.stack.set_visible_child(self.error_view)
 
     def search_toggle(self, action: Gio.SimpleAction, state):
         """
@@ -299,7 +347,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         self.search_stop()
         self.lookup_action("search").set_enabled(False)
         self.lookup_action("search_toggle").set_enabled(False)
-        self.stack.set_visible_child(self.placeholder_view)
+        self.stack.set_visible_child(self.start_view)
 
         # stop the server
         self.server.stop()
@@ -319,7 +367,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         app.remove_window(self)
 
 
-def find_child(widget: Gtk.Widget, criterion: Callable) -> Optional[Gtk.Widget]:
+def find_child(widget: Gtk.Widget, criterion: Callable) -> Gtk.Widget | None:
     """
     Helper function to search for a child widget.
     Returns first matching widget amongst the widget itself and its descendants.

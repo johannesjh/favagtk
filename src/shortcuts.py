@@ -15,9 +15,16 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-from gi.repository import Gtk
+from gi.repository import Adw, Gtk
 
 
-@Gtk.Template(resource_path="/io/github/johannesjh/favagtk/shortcuts.ui")
-class FavagtkShortcutsWindow(Gtk.ShortcutsWindow):
-    __gtype_name__ = "FavagtkShortcutsWindow"
+def create_shortcuts_dialog() -> Adw.ShortcutsDialog:
+    """
+    Creates the keyboard shortcuts dialog.
+    Adw.ShortcutsDialog is a final class, so it is loaded using Gtk.Builder
+    instead of being subclassed as a template.
+    """
+    builder = Gtk.Builder.new_from_resource(
+        "/io/github/johannesjh/favagtk/shortcuts.ui"
+    )
+    return builder.get_object("shortcuts_dialog")

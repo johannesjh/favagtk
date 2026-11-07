@@ -5,8 +5,8 @@
     {
       "type": "git",
       "url": "https://gitlab.gnome.org/GNOME/blueprint-compiler/",
-      "tag": "v0.18.0",
-      "commit": "07c9c9df9cd1b6b4454ecba21ee58211e9144a4b"
+      "tag": "v0.22.2",
+      "commit": "ed35ac74de0c1bb1f5e852410b97edd1f08904c9"
     }
   ],
   "cleanup": ["*"]

@@ -18,35 +18,27 @@
 import gi
 
 gi.require_versions({"Gtk": "4.0"})
-from gi.repository import Gtk
+from gi.repository import Gio, Gtk
 
 
-class FileOpenDialog(Gtk.FileChooserNative):
+class FileOpenDialog(Gtk.FileDialog):
     """File-Open Dialog for choosing a beancount file."""
 
     def __init__(self, *args, **kwargs):
-        kwargs = {
-            "title": "Open Beancount Files",
-            "action": Gtk.FileChooserAction.OPEN,
-            **kwargs,
-        }
+        kwargs = {"title": "Open Beancount Files", "modal": True, **kwargs}
         super().__init__(*args, **kwargs)
 
-        filter_beancount = Gtk.FileFilter()
-        filter_beancount.set_name("Beancount files")
-        filter_beancount.add_pattern("*.bean")
-        filter_beancount.add_pattern("*.beancount")
-        filter_beancount.add_mime_type("text/x.beancount")
-        self.add_filter(filter_beancount)
+        beancount = Gtk.FileFilter(
+            name="Beancount files",
+            patterns=["*.bean", "*.beancount"],
+            mime_types=["text/x.beancount"],
+        )
+        plain = Gtk.FileFilter(name="Plaintext files", mime_types=["text/plain"])
+        anything = Gtk.FileFilter(name="Any files", patterns=["*"])
 
-        filter_plain = Gtk.FileFilter()
-        filter_plain.set_name("Plaintext files")
-        filter_plain.add_mime_type("text/plain")
-        self.add_filter(filter_plain)
+        filters = Gio.ListStore(item_type=Gtk.FileFilter)
+        for file_filter in (beancount, plain, anything):
+            filters.append(file_filter)
 
-        filter_any = Gtk.FileFilter()
-        filter_any.set_name("Any files")
-        filter_any.add_pattern("*")
-        self.add_filter(filter_any)
-
-        self.set_modal(True)
+        self.set_filters(filters)
+        self.set_default_filter(beancount)

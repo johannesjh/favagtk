@@ -45,12 +45,13 @@
   <developer_name>johannesjh</developer_name>
   <releases>
     <!--
-    <release version="2.0.5" date="">
+    <release version="2.0.6" date="">
       <description>
-        <p>Todo describe the release...</p>
+        <p>Updates to GNOME 51</p>
         <ul>
-          <li>Todo describe the release contents...</li>
-          <li>....</li>
+          <li>Updates to GNOME 51</li>
+          <li>Updates fava to 1.30.16</li>
+          <li>Adds loading and error screens.</li>
         </ul>
       </description>
     </release>

@@ -15,20 +15,33 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+import http.client
 import logging
+import multiprocessing
 import os
 import socketserver
 import time
 import urllib.request
-from multiprocessing.context import Process
 from threading import Thread
-from urllib.error import URLError
+from typing import ClassVar
+from urllib.error import HTTPError, URLError
 
-from fava.application import app
 from gi.repository import GLib, GObject
 
 logger = logging.getLogger(__name__)
 logger.setLevel(os.environ.get("LOGLEVEL", "INFO"))
+
+
+def _run_fava(file, host, port):
+    """
+    Runs fava's web server. This is a module-level function so that it can be
+    pickled, which is required for the "spawn" and "forkserver" start methods
+    (the default on Linux since python 3.14).
+    """
+    from fava.application import app
+
+    app.config["BEANCOUNT_FILES"] = [file]
+    app.run(host=host, port=port, debug=False, use_reloader=False)
 
 
 class Server(GObject.GObject):
@@ -40,9 +53,10 @@ class Server(GObject.GObject):
     def __init__(self):
         GObject.GObject.__init__(self)
 
-    __gsignals__ = {
+    __gsignals__: ClassVar[dict] = {
         "start": (GObject.SIGNAL_RUN_FIRST, None, (str,)),
         "stop": (GObject.SIGNAL_RUN_FIRST, None, ()),
+        "error": (GObject.SIGNAL_RUN_FIRST, None, ()),
     }
 
     def start(self, file):
@@ -53,13 +67,12 @@ class Server(GObject.GObject):
         """
         self.stop()
         logger.info(f"Starting the web server with file {file}...")
-        app.config["BEANCOUNT_FILES"] = [file]
         port = self._find_free_port()
         host = "127.0.0.1"
         self.url = f"http://{host}:{port}/"
-        self.process = Process(
-            target=app.run,
-            kwargs={"host": host, "port": port, "debug": False, "use_reloader": False},
+        # "spawn" avoids forking a multi-threaded GTK process
+        self.process = multiprocessing.get_context("spawn").Process(
+            target=_run_fava, args=(file, host, port)
         )
         self.process.start()
 
@@ -92,36 +105,42 @@ class Server(GObject.GObject):
         except AttributeError:
             return False
 
-    def wait_until_available(self, cb, *args):
+    def _emit_error(self, url):
+        """Emits the "error" signal, unless the server was stopped in the meantime"""
+        if self.url == url:
+            self.emit("error")
+
+    def wait_until_available(self, cb, *args, timeout=120, period=0.1):
         """
-        Waits until self.url is available, then calls the `cb` function.
+        Waits in a background thread until self.url is available,
+        then calls the `cb` function from the main thread.
 
         The wait loop repeatedly polls the url until it gets a response.
-        It then calls the callback function `cb` and passes the arguments array.
+        It gives up if the server process died, if the server was stopped or
+        restarted in the meantime, or if the timeout has elapsed.
         """
+        url = self.url
+        process = self.process
 
-        # wait loop, based on: https://stackoverflow.com/a/45498191
-        def wait_loop(somepredicate, *args, timeout=10, period=0.01, **kwargs):
+        def wait_loop():
             must_end = time.time() + timeout
             while time.time() < must_end:
-                if somepredicate(*args, **kwargs):
-                    return True
+                if self.url != url:
+                    logger.info(f"Server for {url} was stopped or restarted.")
+                    return
+                if not process.is_alive():
+                    logger.warning(f"Server for {url} died before becoming available.")
+                    break
+                if self.is_available(url):
+                    # call the callback from the main thread
+                    GLib.idle_add(cb, *args)
+                    return
                 time.sleep(period)
-            return False
+            else:
+                logger.warning(f"Timeout waiting for server at {url}.")
+            GLib.idle_add(self._emit_error, url)
 
-        # wait loop invocation, based on: https://stackoverflow.com/a/45498191
-        def wait_until(*args, **kwargs):
-            t = Thread(target=wait_loop, args=args, kwargs=kwargs)
-            t.start()
-
-        # poll until the url is available
-        wait_until(self.is_available, self.url)
-
-        # then call the callback from the main thread
-        if args:
-            GLib.idle_add(cb, args)
-        else:
-            GLib.idle_add(cb)
+        Thread(target=wait_loop, daemon=True).start()
 
     @staticmethod
     def is_available(url):
@@ -133,16 +152,22 @@ class Server(GObject.GObject):
             with urllib.request.urlopen(url, timeout=1):
                 logger.debug(f"Checking server URL: {url} is available.")
                 return True
-        except URLError:
+        except TimeoutError:
+            # The server accepted the connection but is still busy,
+            # e.g., loading a large beancount file. The webview can wait for it.
+            logger.debug(f"Checking server URL: timeout reading from {url}...")
+            return True
+        except HTTPError:
+            # the server responded, even if with an error status
+            return True
+        except URLError as e:
+            if isinstance(e.reason, TimeoutError):
+                return True
             # no response, so we keep polling
             logger.debug(f"Checking server URL: {url} is not (yet) available...")
             return False
-        except TimeoutError:
-            # timeout reading the response
-            logger.debug(f"Checking server URL: timeout reading from {url}...")
-            return True
-        except Exception as e:
-            logger.warn(
+        except (OSError, http.client.HTTPException) as e:
+            logger.warning(
                 f"An exception occurred while checking server URL: {url}...\n{e}"
             )
             return False
