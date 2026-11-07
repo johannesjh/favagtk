@@ -23,10 +23,10 @@ from pathlib import Path
 
 import gi
 
-gi.require_versions({"Gtk": "4.0", "WebKit": "6.0"})
+gi.require_versions({"Gdk": "4.0", "Gtk": "4.0", "WebKit": "6.0"})
 
 
-from gi.repository import Gio, GLib, Gtk, WebKit
+from gi.repository import Gdk, Gio, GLib, Gtk, WebKit
 
 from . import PROFILE
 from .file_open_dialog import FileOpenDialog
@@ -37,6 +37,8 @@ from .shortcuts import create_shortcuts_dialog
 logger = logging.getLogger(__name__)
 logger.setLevel(os.environ.get("LOGLEVEL", "DEBUG"))
 
+ZOOM_STEPS = (0.5, 0.67, 0.8, 0.9, 1.0, 1.1, 1.2, 1.33, 1.5, 1.7, 2.0)
+
 
 @Gtk.Template(resource_path="/io/github/johannesjh/favagtk/window.ui")
 class FavagtkWindow(Gtk.ApplicationWindow):
@@ -44,6 +46,9 @@ class FavagtkWindow(Gtk.ApplicationWindow):
 
     # ui elements:
     header_bar = Gtk.Template.Child()
+    primary_menu_button = Gtk.Template.Child()
+    zoom_box = Gtk.Template.Child()
+    zoom_label_button = Gtk.Template.Child()
     nav_box = Gtk.Template.Child()
     recents_popover: RecentsPopover = Gtk.Template.Child()
     search_bar = Gtk.Template.Child()
@@ -119,6 +124,40 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         self.add_action(action)
         app.set_accels_for_action("win.go-forward", ["<alt>Right"])
 
+        self.zoom_level = 1.0
+        self.zoom_available = False
+        for name, handler, accels in (
+            (
+                "zoom-in",
+                self.zoom_in,
+                ["<primary>plus", "<primary>equal", "<primary>KP_Add"],
+            ),
+            (
+                "zoom-out",
+                self.zoom_out,
+                ["<primary>minus", "<primary>KP_Subtract"],
+            ),
+            ("zoom-reset", self.zoom_reset, ["<primary>0", "<primary>KP_0"]),
+        ):
+            action = Gio.SimpleAction(name=name)
+            action.set_enabled(False)
+            action.connect("activate", handler)
+            self.add_action(action)
+            app.set_accels_for_action(f"win.{name}", accels)
+
+        # zoom controls in the primary menu
+        self.primary_menu_button.get_popover().add_child(self.zoom_box, "zoom")
+
+        # ctrl+scroll zooms the page, the capture phase is needed because
+        # the webview would otherwise consume the scroll events
+        scroll = Gtk.EventControllerScroll(
+            flags=Gtk.EventControllerScrollFlags.VERTICAL
+            | Gtk.EventControllerScrollFlags.DISCRETE
+        )
+        scroll.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        scroll.connect("scroll", self.on_scroll)
+        self.add_controller(scroll)
+
         action = Gio.SimpleAction.new_stateful(
             name="search_toggle",
             parameter_type=None,
@@ -156,6 +195,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         self.settings.bind(
             "window-maximized", self, "maximized", Gio.SettingsBindFlags.DEFAULT
         )
+        self.set_zoom(self.settings.get_double("zoom-level"), save=False)
         if last_opened_file := self.settings.get_string("last-opened"):
             self.open_file(last_opened_file)
 
@@ -225,6 +265,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         self.loading_view.set_title(_("Opening “{}”…").format(file.name))
         self.stack.set_visible_child(self.loading_view)
         self.set_navigation_visible(False)
+        self.set_zoom_available(False)
 
         # Instructs the server to load the beancount file.
         # Note: The server will then emit a "start" signal.
@@ -252,6 +293,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         if event == WebKit.LoadEvent.FINISHED and self._is_loading_current_url():
             self.stack.set_visible_child(self.fava_view)
             self.set_navigation_visible(True)
+            self.set_zoom_available(True)
             self.lookup_action("search").set_enabled(True)
             self.lookup_action("search_toggle").set_enabled(True)
 
@@ -268,6 +310,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         self.error_view.set_title(_("Could Not Open “{}”").format(name))
         self.stack.set_visible_child(self.error_view)
         self.set_navigation_visible(False)
+        self.set_zoom_available(False)
 
     def search_toggle(self, action: Gio.SimpleAction, state):
         """
@@ -330,6 +373,56 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         self.search_entry.set_text("")
         self.webview.grab_focus()
 
+    @staticmethod
+    def nearest_zoom_index(level):
+        """Index of the zoom step that is nearest to the given zoom level"""
+        return min(range(len(ZOOM_STEPS)), key=lambda i: abs(ZOOM_STEPS[i] - level))
+
+    def zoom_in(self, *args):
+        self.set_zoom(
+            ZOOM_STEPS[
+                min(self.nearest_zoom_index(self.zoom_level) + 1, len(ZOOM_STEPS) - 1)
+            ]
+        )
+
+    def zoom_out(self, *args):
+        self.set_zoom(ZOOM_STEPS[max(self.nearest_zoom_index(self.zoom_level) - 1, 0)])
+
+    def zoom_reset(self, *args):
+        self.set_zoom(1.0)
+
+    def set_zoom(self, level, save=True):
+        """Zooms the webview to the zoom step nearest to the given level"""
+        self.zoom_level = ZOOM_STEPS[self.nearest_zoom_index(level)]
+        self.webview.set_zoom_level(self.zoom_level)
+        self.zoom_label_button.set_label(f"{round(self.zoom_level * 100)}%")
+        if save:
+            self.settings.set_double("zoom-level", self.zoom_level)
+        self.update_zoom_actions()
+
+    def set_zoom_available(self, available):
+        """Enables zoom controls only while the fava page is displayed"""
+        self.zoom_available = available
+        self.update_zoom_actions()
+
+    def update_zoom_actions(self):
+        """Enables the zoom actions, depending on the current zoom level"""
+        index = self.nearest_zoom_index(self.zoom_level)
+        self.lookup_action("zoom-in").set_enabled(
+            self.zoom_available and index < len(ZOOM_STEPS) - 1
+        )
+        self.lookup_action("zoom-out").set_enabled(self.zoom_available and index > 0)
+        self.lookup_action("zoom-reset").set_enabled(self.zoom_available)
+
+    def on_scroll(self, controller, _dx, dy):
+        """Zooms the page when scrolling while the ctrl key is pressed"""
+        state = controller.get_current_event_state()
+        mods = state & Gtk.accelerator_get_default_mod_mask()
+        if mods != Gdk.ModifierType.CONTROL_MASK or not self.zoom_available:
+            return False
+        self.activate_action("win.zoom-in" if dy < 0 else "win.zoom-out", None)
+        return True
+
     def set_navigation_visible(self, visible):
         """Shows or hides the back and forward buttons"""
         self.nav_box.set_visible(visible)
@@ -382,6 +475,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         self.lookup_action("search_toggle").set_enabled(False)
         self.stack.set_visible_child(self.start_view)
         self.set_navigation_visible(False)
+        self.set_zoom_available(False)
 
         # stop the server
         self.server.stop()

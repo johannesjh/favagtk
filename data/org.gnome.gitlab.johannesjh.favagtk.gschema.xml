@@ -13,6 +13,12 @@
     <key name="last-opened" type="s">
       <default>""</default>
     </key>
+    <key name="zoom-level" type="d">
+      <default>1.0</default>
+      <range min="0.5" max="2.0"/>
+      <summary>Zoom level of the web view</summary>
+      <description>The zoom level of the fava page, where 1.0 means 100%.</description>
+    </key>
     <key name="server-port" type="u">
       <default>0</default>
       <summary>Last used port of the local fava server</summary>

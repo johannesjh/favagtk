@@ -52,7 +52,7 @@ template $FavagtkWindow : ApplicationWindow {
       }
     }
     [end]
-    MenuButton {
+    MenuButton primary_menu_button {
       icon-name: "open-menu-symbolic";
       menu-model: primary_menu;
     }
@@ -117,6 +117,12 @@ template $FavagtkWindow : ApplicationWindow {
 menu primary_menu {
   section {
     item {
+      custom: "zoom";
+    }
+  }
+
+  section {
+    item {
       label: _("_Keyboard Shortcuts");
       action: "win.show-shortcuts";
     }
@@ -129,3 +135,41 @@ menu primary_menu {
 }
 
 $RecentsPopover recents_popover {}
+
+Box zoom_box {
+  spacing: 6;
+  margin-start: 12;
+  margin-end: 12;
+  margin-top: 6;
+  margin-bottom: 6;
+
+  Button {
+    icon-name: "list-remove-symbolic";
+    action-name: "win.zoom-out";
+    tooltip-text: _("Zoom Out (Ctrl+-)");
+    styles ["circular", "flat"]
+
+    accessibility {
+      label: _("Zoom Out");
+    }
+  }
+
+  Button zoom_label_button {
+    label: "100%";
+    hexpand: true;
+    action-name: "win.zoom-reset";
+    tooltip-text: _("Reset Zoom (Ctrl+0)");
+    styles ["flat", "numeric"]
+  }
+
+  Button {
+    icon-name: "list-add-symbolic";
+    action-name: "win.zoom-in";
+    tooltip-text: _("Zoom In (Ctrl++)");
+    styles ["circular", "flat"]
+
+    accessibility {
+      label: _("Zoom In");
+    }
+  }
+}

@@ -52,6 +52,7 @@
           <li>Updates to GNOME 51</li>
           <li>Updates fava to 1.30.16</li>
           <li>Adds navigation buttons for navigating back and forwards.</li>
+          <li>Adds zoom controls: keyboard shortcuts, Ctrl+scroll, and a zoom row in the main menu.</li>
           <li>Prevents fava's localstorage settings from getting lost.</li>
           <li>Adds a loading screen and an error screen.</li>
         </ul>

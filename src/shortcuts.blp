@@ -66,4 +66,23 @@ Adw.ShortcutsDialog shortcuts_dialog {
       accelerator: "<shift><primary>g";
     }
   }
+
+  Adw.ShortcutsSection {
+    title: C_("Shortcut Window", "View");
+
+    Adw.ShortcutsItem {
+      title: C_("Shortcut Window", "Zoom In");
+      action-name: "win.zoom-in";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("Shortcut Window", "Zoom Out");
+      action-name: "win.zoom-out";
+    }
+
+    Adw.ShortcutsItem {
+      title: C_("Shortcut Window", "Reset Zoom");
+      action-name: "win.zoom-reset";
+    }
+  }
 }
