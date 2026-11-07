@@ -13,6 +13,11 @@
     <key name="last-opened" type="s">
       <default>""</default>
     </key>
+    <key name="server-port" type="u">
+      <default>0</default>
+      <summary>Last used port of the local fava server</summary>
+      <description>A stable port keeps the origin of the web view stable, so that fava's preferences, which it stores in the browser's local storage, are retained between launches. 0 means that no port has been used yet.</description>
+    </key>
   </schema>
 </schemalist>
 

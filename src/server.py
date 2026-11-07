@@ -19,7 +19,7 @@ import http.client
 import logging
 import multiprocessing
 import os
-import socketserver
+import socket
 import time
 import urllib.request
 from threading import Thread
@@ -59,7 +59,7 @@ class Server(GObject.GObject):
         "error": (GObject.SIGNAL_RUN_FIRST, None, ()),
     }
 
-    def start(self, file):
+    def start(self, file, preferred_port=0):
         """
         Starts the server in order to open the requested files.
         Existing server instances are stopped before the new server is started.
@@ -67,8 +67,9 @@ class Server(GObject.GObject):
         """
         self.stop()
         logger.info(f"Starting the web server with file {file}...")
-        port = self._find_free_port()
         host = "127.0.0.1"
+        port = self._find_free_port(host, preferred_port)
+        self.port = port
         self.url = f"http://{host}:{port}/"
         # "spawn" avoids forking a multi-threaded GTK process
         self.process = multiprocessing.get_context("spawn").Process(
@@ -173,7 +174,29 @@ class Server(GObject.GObject):
             return False
 
     @staticmethod
-    def _find_free_port():
-        """Returns a port number that is currently not used."""
-        with socketserver.TCPServer(("localhost", 0), None) as s:
-            return s.server_address[1]
+    def _find_free_port(host, preferred_port=0):
+        """
+        Returns a port number that is currently not used.
+        The preferred port is returned if it is available. Using the same port
+        across launches keeps the origin of the web view stable, so that fava's
+        preferences in the browser's local storage are retained.
+        Otherwise, the operating system picks a free port, which is a high
+        number from the unprivileged ephemeral port range.
+        """
+
+        def try_bind(port):
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                try:
+                    s.bind((host, port))
+                except OSError:
+                    return None
+                return s.getsockname()[1]
+
+        if preferred_port:
+            if port := try_bind(preferred_port):
+                return port
+            logger.warning(f"Port {preferred_port} is not available.")
+
+        # note: trying to bind to port 0 means asking for any free port
+        return try_bind(0)

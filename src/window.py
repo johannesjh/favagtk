@@ -230,7 +230,8 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         # Note: The server will then emit a "start" signal.
         # The application window, when handling this signal, will
         # instruct the webkit webview to load the URL.
-        self.server.start(str(file))
+        self.server.start(str(file), self.settings.get_uint("server-port"))
+        self.settings.set_uint("server-port", self.server.port)
 
     def load_url(self, _server, url):
         """Loads the URL in the webview. The page is shown once it has loaded."""
