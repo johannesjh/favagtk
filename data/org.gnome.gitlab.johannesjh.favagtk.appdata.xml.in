@@ -55,6 +55,7 @@
           <li>Adds zoom controls: keyboard shortcuts, Ctrl+scroll, and a zoom row in the main menu.</li>
           <li>Prevents fava's localstorage settings from getting lost.</li>
           <li>Adds a loading screen and an error screen.</li>
+          <li>Adds a more helpful start screen.</li>
         </ul>
       </description>
     </release>

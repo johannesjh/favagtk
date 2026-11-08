@@ -23,10 +23,10 @@ from pathlib import Path
 
 import gi
 
-gi.require_versions({"Gdk": "4.0", "Gtk": "4.0", "WebKit": "6.0"})
+gi.require_versions({"Adw": "1", "Gdk": "4.0", "Gtk": "4.0", "WebKit": "6.0"})
 
 
-from gi.repository import Gdk, Gio, GLib, Gtk, WebKit
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, WebKit
 
 from . import PROFILE
 from .file_open_dialog import FileOpenDialog
@@ -55,6 +55,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
     search_entry = Gtk.Template.Child()
     stack = Gtk.Template.Child()
     start_view = Gtk.Template.Child()
+    start_illustration = Gtk.Template.Child()
     loading_view = Gtk.Template.Child()
     error_view = Gtk.Template.Child()
     fava_view = Gtk.Template.Child()
@@ -76,6 +77,11 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         self.server = Server()
         self.server.connect("start", self.load_url)
         self.server.connect("error", self.show_error)
+
+        # Show the start page's illustration in the current color scheme
+        style_manager = Adw.StyleManager.get_default()
+        style_manager.connect("notify::dark", self.update_start_illustration)
+        self.update_start_illustration()
 
         # Configure the webkit widget
         settings = WebKit.Settings()
@@ -198,6 +204,15 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         self.set_zoom(self.settings.get_double("zoom-level"), save=False)
         if last_opened_file := self.settings.get_string("last-opened"):
             self.open_file(last_opened_file)
+
+    def update_start_illustration(self, *args):
+        """Shows the start page's illustration for the light or dark color scheme"""
+        variant = "dark" if Adw.StyleManager.get_default().get_dark() else "light"
+        self.start_illustration.set_paintable(
+            Gtk.Svg.new_from_resource(
+                f"/io/github/johannesjh/favagtk/start-{variant}.svg"
+            )
+        )
 
     def show_shortcuts(self, *args):
         """Handler for the show-shortcuts action."""

@@ -65,16 +65,82 @@ template $FavagtkWindow : ApplicationWindow {
   }
 
   Stack stack {
-    Adw.StatusPage start_view {
+    Adw.BreakpointBin start_view {
       name: "start_view";
-      icon-name: "org.gnome.gitlab.johannesjh.favagtk";
-      title: _("Fava");
-      child: Button {
-        halign: center;
-        label: _("Open Beancount File...");
-        action-name: "win.open";
-        styles ["suggested-action", "pill"]
-      };
+      width-request: 300;
+      height-request: 200;
+
+      ScrolledWindow {
+        hscrollbar-policy: never;
+
+        Adw.Clamp {
+          maximum-size: 480;
+          tightening-threshold: 360;
+          vexpand: true;
+          valign: center;
+
+          Box {
+            orientation: vertical;
+            spacing: 18;
+            margin-top: 24;
+            margin-bottom: 24;
+            margin-start: 12;
+            margin-end: 12;
+
+            Adw.Clamp start_illustration_clamp {
+              maximum-size: 340;
+              tightening-threshold: 300;
+
+              AspectFrame {
+                ratio: 1.4545;
+                obey-child: false;
+
+                Picture start_illustration {
+                  can-shrink: true;
+                  content-fit: contain;
+                  alternative-text: _("Three people around the Fava logo: one reads a plain-text ledger on a stack of books, one sits on the logo, one sits on a rising bar chart.");
+                }
+              }
+            }
+
+            Label {
+              label: _("Explore your finances with Fava");
+              wrap: true;
+              justify: center;
+              styles ["title-1"]
+            }
+
+            Label {
+              label: _("Reports, charts and balances from your plain-text Beancount ledger. To get started, open your Beancount file.");
+              wrap: true;
+              justify: center;
+              styles ["body", "dimmed"]
+            }
+
+            Button {
+              halign: center;
+              label: _("Open Beancount File...");
+              action-name: "win.open";
+              styles ["suggested-action", "pill"]
+            }
+
+            Label {
+              label: _("<a href=\"https://beancount.github.io/docs/getting_started_with_beancount/\">New to Beancount? Learn how to create your first ledger</a>");
+              use-markup: true;
+              wrap: true;
+              justify: center;
+            }
+          }
+        }
+      }
+
+      Adw.Breakpoint {
+        condition ("max-height: 480sp")
+
+        setters {
+          start_illustration_clamp.visible: false;
+        }
+      }
     }
     Adw.StatusPage loading_view {
       name: "loading_view";

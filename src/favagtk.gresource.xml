@@ -5,5 +5,7 @@
     <file>app.css</file>
     <file>recents.ui</file>
     <file>shortcuts.ui</file>
+    <file>start-light.svg</file>
+    <file>start-dark.svg</file>
   </gresource>
 </gresources>
