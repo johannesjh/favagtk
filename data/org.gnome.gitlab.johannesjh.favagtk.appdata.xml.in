@@ -45,21 +45,29 @@
   <developer_name>johannesjh</developer_name>
   <releases>
     <!--
-    <release version="2.0.6" date="">
+    <release version="2.1.1" date="">
       <description>
-        <p>Updates to GNOME 51</p>
+        <p>summary...</p>
         <ul>
-          <li>Updates to GNOME 51</li>
-          <li>Updates fava to 1.30.16</li>
-          <li>Adds navigation buttons for navigating back and forwards.</li>
-          <li>Adds zoom controls: keyboard shortcuts, Ctrl+scroll, and a zoom row in the main menu.</li>
-          <li>Prevents fava's localstorage settings from getting lost.</li>
-          <li>Adds a loading screen and an error screen.</li>
-          <li>Adds a more helpful start screen.</li>
+          <li>detail...</li>
+          <li>...</li>
         </ul>
       </description>
     </release>
     -->
+    <release version="2.1.0" date="2026-11-08">
+      <description>
+        <p>Navigation, zoom, and GNOME 51</p>
+        <ul>
+          <li>Adds navigation buttons for navigating back and forwards.</li>
+          <li>Adds zoom controls: keyboard shortcuts, Ctrl+scroll, and a zoom row in the main menu.</li>
+          <li>Adds a more helpful start screen, as well as loading and error screens.</li>
+          <li>Remembers fava's settings. Specifically, by running fava on the same port if possible, favagtk helps fava retrieve its last settings from localstorage.</li>
+          <li>Updates fava to 1.30.16</li>
+          <li>Updates the base image to GNOME 51</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.5" date="2026-09-05">
       <description>
         <p>Fixes broken appdata.xml</p>

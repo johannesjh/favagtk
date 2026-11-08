@@ -88,7 +88,8 @@ Use [pre-commit](https://pre-commit.com/) to prettify and lint the code before c
 ```bash
 # to install pre-commit on your system,
 # follow instructions from https://pre-commit.com/, for example:
-pipx install pre-commit  # install pre-commit using pipx
+uv tool install pre-commit  # install pre-commit using pipx
+uv tool upgrade pre-commit
 
 # to install the pre-commit git hooks in the cloned favagtk repo
 pre-commit install  # activates pre-commit in the current git repo
@@ -122,6 +123,7 @@ take the following steps:
 - Create a branch for the release, e.g., a branch called `v1.2.3`.
 - Set the intended version number in the main `meson.build` file.
 - Describe the release in the `data/*appdata.xml*` file.
+- run `make lint` to have flatpak-builder lint check the app metadata
 - Commit and push these changes.
 - Build a release candidate by pushing a tag named similar to `v1.2.3-rc4`.
 - Test the release candidate by downloading and installing the `*.flatpak` file from the build pipeline.
