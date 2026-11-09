@@ -3,18 +3,15 @@
 [![pipeline status](https://gitlab.gnome.org/johannesjh/favagtk/badges/main/pipeline.svg)](https://gitlab.gnome.org/johannesjh/favagtk/-/commits/main)
 [![Latest Development Release](https://gitlab.gnome.org/johannesjh/favagtk/-/badges/release.svg)](https://gitlab.gnome.org/johannesjh/favagtk/-/releases)
 
-Do your finances using fava and beancount.
+Manage your finances
 
-favagtk makes it easy to use the
-[Fava](https://github.com/beancount/fava) and
-[Beancount](https://github.com/beancount/beancount)
-double-entry bookkeeping software as a GNOME desktop application.
+Use the Fava and Beancount double-entry bookkeeping tools as a convenient desktop application.
 
-- Easy installation using flatpak.
+- Streamlined user interface — Fava and Beancount help you manage your finances with ease and clarity.
+- Simple installation via Flatpak — No manual dependency configuration.
+- Seamless desktop integration — Launch Fava like any standard application on your GNOME desktop.
+- All-in-one package — Includes Fava, Beancount and Smart Importer out of the box.
 
-- Start fava and beancount as you would any other desktop application.
-
-- Built as a GNOME application, using GTK and webkit, packaged using flatpak.
 
 ## Screenshot
 
