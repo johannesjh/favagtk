@@ -116,7 +116,7 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         action.set_enabled(False)
         action.connect("activate", self.search_start)
         self.add_action(action)
-        app.set_accels_for_action("win.search", ["<primary>f"])
+        # ctrl+f is not registered as an accelerator, see on_key_pressed
 
         action = Gio.SimpleAction(name="go-back")
         action.set_enabled(False)
@@ -163,6 +163,15 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         scroll.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         scroll.connect("scroll", self.on_scroll)
         self.add_controller(scroll)
+
+        # ctrl+f: let the web page handle it first (e.g. fava's editor search),
+        # and only open favagtk's search bar if the page does not handle it
+        self.search_trigger = Gtk.ShortcutTrigger.parse_string("<primary>f")
+        self.forwarded_key = None
+        key = Gtk.EventControllerKey()
+        key.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        key.connect("key-pressed", self.on_key_pressed)
+        self.add_controller(key)
 
         action = Gio.SimpleAction.new_stateful(
             name="search_toggle",
@@ -428,6 +437,39 @@ class FavagtkWindow(Gtk.ApplicationWindow):
         )
         self.lookup_action("zoom-out").set_enabled(self.zoom_available and index > 0)
         self.lookup_action("zoom-reset").set_enabled(self.zoom_available)
+
+    def on_key_pressed(self, controller, _keyval, keycode, _state):
+        """
+        Handles ctrl+f: the webview gets the key press first, so that the web
+        page (e.g. the editor's own search in fava) can handle it. Only if the
+        page does not handle it, favagtk's search bar is opened.
+
+        Webkit handles key events asynchronously, i.e., we cannot ask the page
+        right away whether it handled the key. Instead, webkit puts the very
+        same event into the event queue again if the page did not handle it,
+        so that it arrives here a second time.
+        """
+        # only ctrl+f is of interest, and only if a search is possible
+        event = controller.get_current_event()
+        if (
+            self.search_trigger.trigger(event, False) != Gdk.KeyMatch.EXACT
+            or not self.lookup_action("search").get_enabled()
+        ):
+            return False
+
+        # first time: pass the key to the webview, and stop it here so that the
+        # key is neither handled twice nor handled by favagtk (yet)
+        key_id = (event.get_time(), keycode)
+        if self.get_focus() is self.webview and self.forwarded_key != key_id:
+            self.forwarded_key = key_id
+            controller.forward(self.webview)
+            return True
+
+        # second time (the webpage did not handle the key), or the focus is not
+        # in the webview (e.g. in the search entry): open the search bar
+        self.forwarded_key = None
+        self.search_start()
+        return True
 
     def on_scroll(self, controller, _dx, dy):
         """Zooms the page when scrolling while the ctrl key is pressed"""

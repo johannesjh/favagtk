@@ -49,7 +49,7 @@
       <description>
         <p>summary...</p>
         <ul>
-          <li>detail...</li>
+          <li>Fixes Ctrl+F in Fava's editor: it now opens the editor's own search. In all other places, Ctrl+F still opens favagtk's search bar.</li>
           <li>...</li>
         </ul>
       </description>
