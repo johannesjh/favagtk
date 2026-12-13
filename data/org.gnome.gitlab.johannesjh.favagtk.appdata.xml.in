@@ -49,12 +49,21 @@
       <description>
         <p>summary...</p>
         <ul>
-          <li>Fixes Ctrl+F in Fava's editor: it now opens the editor's own search. In all other places, Ctrl+F still opens favagtk's search bar.</li>
+          <li>change...</li>
           <li>...</li>
         </ul>
       </description>
     </release>
     -->
+    <release version="2.1.1" date="2026-12-13">
+      <description>
+        <p>Updates python dependencies</p>
+        <ul>
+          <li>Updates python packages.</li>
+          <li>Updates developer tooling for maintaining/updating python packages.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.1.0" date="2026-11-08">
       <description>
         <p>Navigation, zoom, and GNOME 51</p>
