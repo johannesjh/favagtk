@@ -2,11 +2,10 @@ include: "https://gitlab.gnome.org/GNOME/citemplates/raw/master/flatpak/flatpak_
 
 variables:
   TARGET:
-    description: Defines the ci target, whether to build the app ("flatpak") or update its dependencies ("autoupdate").
+    description: Defines the ci target.
     value: "flatpak"
     options:
       - "flatpak"
-      - "autoupdate"
 
 .vars-devel:
   # defines variables for the flatpak builds

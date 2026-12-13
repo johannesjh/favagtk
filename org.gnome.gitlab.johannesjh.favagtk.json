@@ -27,7 +27,7 @@
     "find /app/lib/python3*/site-packages -type d \\( -name tests -o -name test \\) -prune -exec rm -rf {} +"
   ],
   "modules": [
-    "requirements/python3-main.json",
+    "requirements/app.json",
     {
       "name": "favagtk",
       "builddir": true,

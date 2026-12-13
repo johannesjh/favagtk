@@ -1,5 +1,5 @@
 # platform constraints
--c python3-gnome-platform.in
+-c gnome-platform.txt
 
 # main dependency
 fava ~= 1.30.16

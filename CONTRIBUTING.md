@@ -6,8 +6,6 @@ All contributions to favagtk are greatly appreciated... pull requests are welcom
 
 The easiest way to start contributing is by simply using favagtk and by reporting any errors or inconveniences you may encounter as [issues in favagtk's gitlab project](https://gitlab.gnome.org/johannesjh/favagtk/-/issues). You can test official versions as well as development builds.
 
-For example, it would be most welcome if you'd be willing to test [autoupdate merge requests](https://gitlab.gnome.org/johannesjh/favagtk/-/merge_requests?state=opened&search=autoupdate) by installing and running the .flatpak files from these merge requests. This way, you can help keeping favagtk up to date.
-
 ## Installing a Development Build
 
 You can download, install and run a favagtk .flatpak file to benefit from a new feature, as well as for testing.
@@ -38,7 +36,8 @@ flatpak run org.gnome.gitlab.johannesjh.favagtk
 
 Simply clone this project in GNOME Builder and hit the build and run buttons.
 
-Alternatively, you can use the Makefile or the Gitlab CI Build definition to build favagtk.
+Alternatively, you can use the `justfile` or the Gitlab CI Build definition to build favagtk.
+The `justfile` requires [just](https://just.systems/); run `just` to list the available recipes (for example `just build`, `just run` and `just lint`).
 
 ## Build Options
 
@@ -123,7 +122,7 @@ take the following steps:
 - Create a branch for the release, e.g., a branch called `v1.2.3`.
 - Set the intended version number in the main `meson.build` file.
 - Describe the release in the `data/*appdata.xml*` file.
-- run `make lint` to have flatpak-builder lint check the app metadata
+- run `just lint` to have flatpak-builder lint check the app metadata
 - Commit and push these changes.
 - Build a release candidate by pushing a tag named similar to `v1.2.3-rc4`.
 - Test the release candidate by downloading and installing the `*.flatpak` file from the build pipeline.
