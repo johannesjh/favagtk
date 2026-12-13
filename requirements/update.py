@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# dependencies = ["req2flatpak @ git+https://github.com/johannesjh/req2flatpak@abc656c840fb046ce1cb66a663f70bbd15215272"]
+# dependencies = ["req2flatpak>=0.5"]
 # ///
 """Regenerate everything in requirements/ from the runtime."""
 
