@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# dependencies = ["req2flatpak @ git+https://github.com/johannesjh/req2flatpak@b099a45771b49ccda7bd9a863eca0d51361abb26"]
+# dependencies = ["req2flatpak @ git+https://github.com/johannesjh/req2flatpak@abc656c840fb046ce1cb66a663f70bbd15215272"]
 # ///
 """Regenerate everything in requirements/ from the runtime."""
 
@@ -36,7 +36,7 @@ Path("gnome-platform.txt").write_text(
 
 # 2. resolve (uv knows manylinux up to 2_40, the runtime has glibc 2.44)
 subprocess.run(
-    ["uv", "pip", "compile", "app.in", "-o", "app.txt"]
+    ["uv", "pip", "compile", "--quiet", "app.in", "-o", "app.txt"]
     + ["--python-version", ".".join(p.python_version[:2])]
     + ["--python-platform", "x86_64-manylinux_2_40"],
     check=True,
