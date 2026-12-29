@@ -33,14 +33,16 @@ pkgs = "".join(
 Path("gnome-platform.txt").write_text(
     f"# from {p.runtime}\n" + re.sub(r"(?m)^(mako==.*)\.dev\d*$", r"\1", pkgs)
 )
+print("Wrote updated gnome-platform.txt")
 
 # 2. resolve (uv knows manylinux up to 2_40, the runtime has glibc 2.44)
 subprocess.run(
-    ["uv", "pip", "compile", "--quiet", "app.in", "-o", "app.txt"]
+    ["uv", "pip", "compile", "--upgrade", "app.in", "-o", "app.txt"]
     + ["--python-version", ".".join(p.python_version[:2])]
     + ["--python-platform", "x86_64-manylinux_2_40"],
     check=True,
 )
+print("Ran uv pip compile")
 
 # 3. generate the flatpak-builder module
 reqs = r2f.RequirementsFilter.omit_installed(
@@ -54,3 +56,5 @@ downloads = {
 r2f.FlatpakGenerator.write_build_module_as_json("app.json", reqs, downloads)
 with Path("app.json").open("a") as f:
     f.write("\n")
+print("Wrote updated app.json")
+

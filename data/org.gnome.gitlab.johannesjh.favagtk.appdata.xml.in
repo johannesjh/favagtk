@@ -45,7 +45,7 @@
   <developer_name>johannesjh</developer_name>
   <releases>
     <!--
-    <release version="2.1.1" date="">
+    <release version="2.2" date="">
       <description>
         <p>summary...</p>
         <ul>
@@ -55,6 +55,15 @@
       </description>
     </release>
     -->
+    <release version="2.1.2" date="2026-12-29">
+      <description>
+        <p>Updates python versions</p>
+        <ul>
+          <li>Updates smart-importer and other python package versions.</li>
+          <li>Improves the update script.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.1.1" date="2026-12-13">
       <description>
         <p>Updates python dependencies</p>
